@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11141a">
-  <meta name="description" content="从撕裂或腐蚀波出发，探索杀戮尖塔 2 战士和猎人的配合，预览后续两到三步抓牌路线。">
+  <meta name="description" content="浏览战士与猎人的全部 183 个节点、1,313 条有向关联，或从一张牌出发查看所有后续选项。">
   <meta property="og:title" content="Spire Joy · 构筑图谱">
   <meta property="og:description" content="从一张牌出发，沿箭头寻找构筑路线。战士和猎人共 183 张牌可选。">
   <title>Spire Joy · 构筑图谱</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=full3">
   <script defer src="cards.js"></script>
   <script defer src="rank.js"></script>
-  <script defer src="dag.js"></script>
-  <script defer src="app.js?v=b0ba244"></script>
+  <script defer src="dag.js?v=full3"></script>
+  <script defer src="app.js?v=full3"></script>
 </head>
 <body>
   <header class="topbar">
@@ -35,7 +35,7 @@
         <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索牌名或效果" autocomplete="off" aria-label="搜索牌名或效果"></label>
       </div>
       <div class="scroll" id="catalog"></div>
-      <div class="lib-foot"><label><input type="checkbox" id="coop">推荐联机牌</label><span>v0.115.0</span></div>
+      <div class="lib-foot"><label><input type="checkbox" id="coop">包含联机牌</label><span>v0.115.0</span></div>
     </aside>
     <button aria-label="关闭牌库" id="shade"></button>
     <main>
@@ -51,31 +51,43 @@
             <div class="heading"><h1 id="root-title"></h1><span class="subline" id="meta"></span></div>
             <div class="lead" id="lead"></div>
           </div>
-          <div class="toggle depth" aria-label="预览深度">
-            <button data-depth="2">看两步</button>
-            <button data-depth="3">看三步</button>
+          <div class="toggle depth" aria-label="查看范围">
+            <button data-depth="1">下一张</button>
+            <button data-depth="2">两步</button>
+            <button data-depth="3">三步</button>
+            <button id="overview">完整图谱</button>
           </div>
         </div>
-        <section class="map" aria-label="有向无环构筑图">
-          <div class="canvas" id="canvas">
-            <div id="columns"></div>
-            <svg aria-hidden="true" id="links"></svg>
-            <div id="vertices"></div>
+        <section id="atlas" aria-label="完整有向图" hidden>
+          <div class="atlas-tools">
+            <div><span class="out-key">→ 后续可选</span><span class="in-key">← 哪些牌会推荐它</span></div>
+            <div class="zoom">
+              <button id="out" aria-label="缩小全图">−</button>
+              <button id="fit" aria-label="还原全图大小">还原</button>
+              <button id="in" aria-label="放大全图">+</button>
+            </div>
+          </div>
+          <div id="atlas-scroll"><div id="rings"></div></div>
+          <div id="atlas-note" aria-live="polite"></div>
+        </section>
+        <section class="map" id="map" aria-label="有向无环构筑图">
+          <div id="map-scroll">
+            <div class="canvas" id="canvas">
+              <div id="columns"></div>
+              <svg aria-hidden="true" id="links"></svg>
+              <div id="vertices"></div>
+            </div>
           </div>
           <div id="empty" hidden>当前牌组的已知配合都已加入，可以换一张牌继续探索。</div>
           <div class="mapfoot">
             <div class="legend"><span class="Attack"><i></i>攻击</span><span class="Skill"><i></i>技能</span><span class="Power"><i></i>能力</span></div>
-            <div id="paging">
-              <span id="range"></span>
-              <button id="prev" aria-label="上一组候选"><i data-icon="left"></i></button>
-              <button id="next" aria-label="下一组候选"><i data-icon="right"></i></button>
-            </div>
+            <span id="range"></span>
           </div>
         </section>
-        <section class="explain">
+        <section class="explain" id="explain">
           <div class="spread"><h2><i data-icon="route"></i>路线解读</h2><button id="videos" class="plain"><i data-icon="play"></i><span>真人实况</span></button></div>
           <div id="readout" aria-live="polite"></div>
-          <p class="footnote">点下一张加入牌组，点更远的牌查看所有通往它的路径。箭头表示抓牌方向，战斗出牌顺序可不同。</p>
+          <p class="footnote" id="hint">点下一张加入牌组，点更远的牌查看所有通往它的路径。箭头表示抓牌方向，战斗出牌顺序可不同。</p>
         </section>
       </div>
     </main>
