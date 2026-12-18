@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11141a">
+  <meta name="description" content="从撕裂或腐蚀波出发，探索杀戮尖塔 2 战士和猎人的配合，预览后续两到三步抓牌路线。">
+  <meta property="og:title" content="Spire Joy · 构筑图谱">
+  <meta property="og:description" content="从一张牌出发，沿箭头寻找构筑路线。战士和猎人共 183 张牌可选。">
+  <title>Spire Joy · 构筑图谱</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cards.js"></script>
+  <script defer src="rank.js"></script>
+  <script defer src="dag.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img alt="" width="37" height="37" src="mark.svg">Spire Joy</div>
+    <span class="brand-desc">构筑图谱</span>
+    <div class="right">
+      <button class="plain" id="about" aria-label="图谱说明"><i data-icon="help"></i><span>图谱说明</span></button>
+      <button class="gold" id="share"><i data-icon="share"></i>分享路线</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside id="library" aria-label="选择起始牌">
+      <div class="lib-controls">
+        <div class="spread"><h2>选择起始牌</h2><button id="close-lib" aria-label="关闭牌库" class="plain mobile"><i data-icon="close"></i></button></div>
+        <div class="toggle heroes">
+          <button data-hero="I"><i data-icon="sword"></i>战士</button>
+          <button data-hero="S"><i data-icon="dagger"></i>猎人</button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索牌名或效果" autocomplete="off" aria-label="搜索牌名或效果"></label>
+      </div>
+      <div class="scroll" id="catalog"></div>
+      <div class="lib-foot"><label><input type="checkbox" id="coop">推荐联机牌</label><span>v0.115.0</span></div>
+    </aside>
+    <button aria-label="关闭牌库" id="shade"></button>
+    <main>
+      <div class="trail">
+        <button class="mobile" id="open-lib" aria-controls="library"><i data-icon="cards"></i>换牌</button>
+        <span class="muted trail-title">拿牌顺序</span>
+        <nav id="crumbs" aria-label="回到之前的选择"></nav>
+        <button id="undo" class="plain" aria-label="撤回上一步"><i data-icon="undo"></i><span>撤回</span></button>
+      </div>
+      <div class="stage">
+        <div class="head">
+          <div>
+            <div class="heading"><h1 id="root-title"></h1><span class="subline" id="meta"></span></div>
+            <div class="lead" id="lead"></div>
+          </div>
+          <div class="toggle depth" aria-label="预览深度">
+            <button data-depth="2">看两步</button>
+            <button data-depth="3">看三步</button>
+          </div>
+        </div>
+        <section class="map" aria-label="有向无环构筑图">
+          <div class="canvas" id="canvas">
+            <div id="columns"></div>
+            <svg aria-hidden="true" id="links"></svg>
+            <div id="vertices"></div>
+          </div>
+          <div id="empty" hidden>当前牌组的已知配合都已加入，可以换一张牌继续探索。</div>
+          <div class="mapfoot">
+            <div class="legend"><span class="Attack"><i></i>攻击</span><span class="Skill"><i></i>技能</span><span class="Power"><i></i>能力</span></div>
+            <div id="paging">
+              <span id="range"></span>
+              <button id="prev" aria-label="上一组候选"><i data-icon="left"></i></button>
+              <button id="next" aria-label="下一组候选"><i data-icon="right"></i></button>
+            </div>
+          </div>
+        </section>
+        <section class="explain">
+          <div class="spread"><h2><i data-icon="route"></i>路线解读</h2><button id="videos" class="plain"><i data-icon="play"></i><span>真人实况</span></button></div>
+          <div id="readout" aria-live="polite"></div>
+          <p class="footnote">点下一张加入牌组，点更远的牌查看所有通往它的路径。箭头表示抓牌方向，战斗出牌顺序可不同。</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogtitle">
+    <div class="dialogbar"><h2 id="dialogtitle"></h2><button id="dismiss" class="plain" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="dialogbody"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请开启 JavaScript 后浏览卡牌图谱。</noscript>
+</body>
+</html>
