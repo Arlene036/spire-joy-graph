@@ -31,7 +31,7 @@ function emblem(n){
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=markup(i.dataset.icon))
 let state=fromHash(location.hash)
 let hero=card(state.deck[0]).hero
-let graph,positions,vertical,preferred,currentRoute,toastTimer,oldWidth=0
+let graph,positions,vertical,preferred,currentRoute,toastTimer,oldWidth=0,oldHeight=0
 const chosen=()=>card(state.deck[0])
 function navigate(next){
   const hash=asHash(next)
@@ -98,11 +98,15 @@ function vertex(id,level){
   const note=combined?'最新加入 · '+n.name:n.role
   words.append(elem('span','name',name),elem('small','',note))
   b.append(isRoot?emblem(combined?chosen():n):icon(kinds[n.type]),words,elem('span','fee',n.cost))
-  const trace=()=>highlight(isRoot?preferred:graph.routes.get(id)[0],id)
+  // Removing a focused node during redraw dispatches blur synchronously.
+  // Its old handlers must never operate on a new set of edges.
+  const owner=graph
+  const trace=()=>{if(owner===graph)highlight(isRoot?preferred:owner.routes.get(id)[0],id)}
+  const restore=()=>{if(owner===graph)highlight(preferred)}
   b.onpointerenter=e=>{if(e.pointerType!=='touch')trace()}
   b.onfocus=trace
-  b.onpointerleave=()=>highlight(preferred)
-  b.onblur=()=>highlight(preferred)
+  b.onpointerleave=restore
+  b.onblur=restore
   return b
 }
 function layout(){
@@ -119,6 +123,7 @@ function layout(){
   cv.classList.toggle('vertical',vertical)
   cv.style.height=vertical?(layers.length*147+12)+'px':''
   const h=cv.clientHeight,pad=vertical?9:Math.max(20,w*.04),count=layers.length
+  oldHeight=h
   const nodeW=Math.min(210,(w-pad*2)/(count===4?4.82:3.86))
   el('vertices').replaceChildren();el('columns').replaceChildren()
   for(const [level,items] of layers.entries()) {
@@ -339,7 +344,7 @@ window.addEventListener('hashchange',()=>{
   state=fromHash(location.hash);el('search').value='';render()
 })
 new ResizeObserver(()=>{
-  if(el('canvas').clientWidth!==oldWidth)layout()
+  if(el('canvas').clientWidth!==oldWidth||el('canvas').clientHeight!==oldHeight)layout()
   if(window.innerWidth>910)document.body.classList.remove('open')
 }).observe(el('canvas'))
 render()
